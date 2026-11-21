@@ -35,7 +35,7 @@ SSH 的回程包进入隧道，隧道里又到不了你的跳板机 → 回程�
 ```bash
 # 抓包：包确实被转发出去，但源地址没被 NAT
 tcpdump -ni bond4 -nn icmp
-# IP 10.200.0.2 > literal:203.0.113.10: ICMP echo request   ← 源地址还是 ns 的
+# IP 10.200.0.2 > 203.0.113.10: ICMP echo request   ← 源地址还是 ns 的
 ```
 
 **根因**：firewalld 的 NAT **按出口网卡分派**。它的 `nat_POSTROUTING_ZONES` 大致是：
@@ -121,7 +121,7 @@ tail -20 /var/log/univpn/vpn.log
 **解决**：
 
 1. `HEALTH_TARGET` 支持 `host:port`，改用 **TCP connect** 探测
-   （例如 `172.16.6.75:38443`，只要端口开着就说明隧道通）
+   （例如 `10.20.0.10:38443`，只要端口开着就说明隧道通）
 2. 加 `HEALTH_FAIL_MAX=3`，连续失败 3 次才判定异常
 3. 隧道接口消失 / 进程退出仍然**立即**重连，不依赖探测
 

@@ -60,12 +60,12 @@ sudo vi /etc/univpn/.env
 必填项：
 
 ```ini
-VPN_GATEWAY=literal:203.0.113.10
+VPN_GATEWAY=203.0.113.10
 VPN_PORT=1445
 VPN_USERNAME=your-account
 VPN_PASSWORD=your-password
-EXTRA_ROUTES=172.16.6.0/24
-HEALTH_TARGET=172.16.6.75:38443
+EXTRA_ROUTES=10.20.0.0/24
+HEALTH_TARGET=10.20.0.10:38443
 ```
 
 `EXTRA_ROUTES` 填「网关没下发、但你要访问」的网段。不确定就填你要访问的那台机器所在网段。
@@ -87,7 +87,7 @@ univpn-ctl status
  服务进程 : 运行中
  连接状态 : 已连接
  隧道接口 : cnem_vnic  地址 172.20.x.x/24
- 连通测试 : 172.16.6.75:38443 可达
+ 连通测试 : 10.20.0.10:38443 可达
  运行模式 : 网络命名空间 (vpn) — 宿主机路由不受影响
 ```
 
@@ -98,7 +98,7 @@ univpn-ctl status
 ip route show default
 
 # 2) 宿主机能直接访问内网
-curl -k -o /dev/null -w '%{http_code}\n' https://172.16.6.75:38443/
+curl -k -o /dev/null -w '%{http_code}\n' https://10.20.0.10:38443/
 ```
 
 ## 5. 常用命令

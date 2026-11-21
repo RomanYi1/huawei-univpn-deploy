@@ -16,7 +16,7 @@ univpn-ctl status
  建立时间 : 2026-11-21 16:58:46
  隧道接口 : cnem_vnic  地址 172.20.2.147/24
  内网路由 : 6 条
- 连通测试 : 172.16.6.75:38443 可达
+ 连通测试 : 10.20.0.10:38443 可达
  运行模式 : 网络命名空间 (vpn) — 宿主机路由不受影响
 ```
 
@@ -60,10 +60,10 @@ fi
 ip netns exec vpn ping -c 2 223.5.5.5
 
 # b) 网关通不通
-ip netns exec vpn ping -c 2 literal:203.0.113.10
+ip netns exec vpn ping -c 2 203.0.113.10
 
 # c) 端口通不通
-ip netns exec vpn timeout 5 bash -c 'exec 3<>/dev/tcp/literal:203.0.113.10/1445 && echo OK'
+ip netns exec vpn timeout 5 bash -c 'exec 3<>/dev/tcp/203.0.113.10/1445 && echo OK'
 ```
 
 如果 (a) 不通：
@@ -118,14 +118,14 @@ A 连上的那一刻 B 掉线，就是互踢。
 ### 4.1 ns 内不通
 
 ```bash
-ip netns exec vpn ip route get 172.16.6.75
-ip netns exec vpn curl -k -o /dev/null -w '%{http_code}\n' https://172.16.6.75:38443/
+ip netns exec vpn ip route get 10.20.0.10
+ip netns exec vpn curl -k -o /dev/null -w '%{http_code}\n' https://10.20.0.10:38443/
 ```
 
 路由如果落到 `default via 198.18.13.1`（走 veth 出去了），说明隧道内缺路由：
 
 ```bash
-ip netns exec vpn ip route replace 172.16.6.0/24 via <隧道IP> dev cnem_vnic
+ip netns exec vpn ip route replace 10.20.0.0/24 via <隧道IP> dev cnem_vnic
 ```
 
 持久做法：把网段加到 `EXTRA_ROUTES`，驱动建连后会自动补，并有守卫定时检查。
@@ -133,8 +133,8 @@ ip netns exec vpn ip route replace 172.16.6.0/24 via <隧道IP> dev cnem_vnic
 ### 4.2 ns 内通、宿主机不通
 
 ```bash
-ip route show 172.16.6.0/24
-# 期望: 172.16.6.0/24 via 198.18.13.2 dev vpn0
+ip route show 10.20.0.0/24
+# 期望: 10.20.0.0/24 via 198.18.13.2 dev vpn0
 ```
 
 没有就补：
@@ -185,7 +185,7 @@ sudo ip netns exec vpn ip link del cnem_vnic 2>/dev/null
 sudo ip route replace default via <真实网关> dev <出口网卡>
 ```
 
-`/etc/univpn/netguard.base` 内容格式是 `<网关> <网卡>`，比如 `10.1.3.254 bond0`。
+`/etc/univpn/netguard.base` 内容格式是 `<网关> <网卡>`，比如 `10.0.0.1 eth0`。
 这个文件在首次运行时自动学习，是恢复路由的唯一依据，**别删**。
 
 ---
@@ -199,7 +199,7 @@ univpn-ctl status
 ip route show default
 ip netns exec vpn ip -4 -o addr show cnem_vnic
 ip netns exec vpn ip route
-ip route show 172.16.6.0/24
+ip route show 10.20.0.0/24
 tail -50 /var/log/univpn/vpn.log
 tail -20 /var/log/univpn/netguard.log
 firewall-cmd --direct --get-all-rules 2>/dev/null || iptables -t nat -S POSTROUTING

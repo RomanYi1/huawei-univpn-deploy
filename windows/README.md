@@ -27,7 +27,7 @@ notepad "$env:USERPROFILE\.config\univpn\.env"
 
 # 5. 让当前 PowerShell 会话走代理
 .\UniVPN.ps1 env | Invoke-Expression
-curl.exe -k https://172.16.6.75:38443/
+curl.exe -k https://10.20.0.10:38443/
 ```
 
 前置条件：
