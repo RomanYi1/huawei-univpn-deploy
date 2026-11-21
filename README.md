@@ -25,9 +25,16 @@
 > 原因很简单：只有 Linux 有 network namespace，能把客户端和它的 TUN 网卡一起关起来。
 > 详见 [docs/02-platform-matrix.md](docs/02-platform-matrix.md)。
 
-**关于做成双击安装包**（`.pkg` / `Setup.exe`）：可行，成本和取舍都算过了，
-见 [docs/06-packaging.md](docs/06-packaging.md)。结论是 Windows 约 3~5 人日、
-macOS 约 5~8 人日，主要成本在代码签名与镜像分发，不在技术本身。
+**关于做成双击安装包**（`.pkg` / `Setup.exe`）：可行，成本和取舍都算过了。
+结论是 Windows 约 4.5~5.5 人日、macOS 约 7.5~8.5 人日，主要成本在代码签名与镜像分发，
+不在技术本身。两份可直接评审的实现方案（含包结构、构建流程、里程碑、验收标准）：
+
+- 成本对比 → [docs/06-packaging.md](docs/06-packaging.md)
+- macOS 客户端实现方案 → [docs/07-macos-client-design.md](docs/07-macos-client-design.md)
+- Windows 客户端实现方案 → [docs/08-windows-client-design.md](docs/08-windows-client-design.md)
+
+> Windows 版建议先做：客户端是 x86_64 原生，不需要模拟；体积 250~400 MB，
+> 装完日常操作不需要管理员权限。
 
 ---
 
@@ -156,7 +163,9 @@ huawei-univpn-deploy/
     ├── 03-linux-quickstart.md  Linux 分步部署
     ├── 04-troubleshooting.md   排障手册
     ├── 05-field-notes.md       五个真实现场踩坑
-    └── 06-packaging.md         安装包可行性评估
+    ├── 06-packaging.md         安装包可行性评估
+    ├── 07-macos-client-design.md    macOS 客户端实现方案（设计稿）
+    └── 08-windows-client-design.md  Windows 客户端实现方案（设计稿）
 ```
 
 ---

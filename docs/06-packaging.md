@@ -16,6 +16,11 @@
 **关键差异**：Windows 上最轻（WSL2 是 x86_64 原生，客户端直接跑，不用 qemu）；
 macOS Apple Silicon 上最重（要模拟 x86_64 客户端）。
 
+> 上面的工作量是粗估。拆到里程碑后的实测口径见两份设计稿：
+> macOS **7.5~8.5 人日**（[07](07-macos-client-design.md)）、
+> Windows **4.5~5.5 人日**（[08](08-windows-client-design.md)）。
+> 规划排期请用设计稿里的数字。
+
 ---
 
 ## 二、为什么"不用自己装 Docker"是个真问题
@@ -118,6 +123,11 @@ UniVPN-Setup.exe  (Inno Setup 或 WiX MSI)
 ⚠️ **实验性彩蛋**：Windows 11 22H2+ 的 WSL2 **mirrored networking 模式**下，
 WSL 的网络接口会镜像到 Windows。理论上可以让"WSL 里连上 VPN，Windows 全局可用"，
 从而做到真正的全局直通。**但这属于未验证路径**，稳定性未知，不建议作为首个版本。
+
+> **后续修正**（详见 [08-windows-client-design.md](08-windows-client-design.md) 第 3.4 节）：
+> mirrored 模式的镜像方向是 **Windows → Linux**，不会把 Linux 里新建的 tun 反向暴露给 Windows，
+> 也不会改宿主路由表。**这条路实际走不通**，「全局直通」在 Windows 上不成立，
+> 产品文案不要承诺。本节其余内容（体积、工作量、签名成本）仍然有效。
 
 ### 4.2 方案 B：Hyper-V 虚拟机
 
