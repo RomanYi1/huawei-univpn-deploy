@@ -1,0 +1,14 @@
+[Unit]
+Description=Nightly UniVPN restart (00:00)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# restart 会等到连接建立（最多 60 秒）后再退出
+ExecStart=/usr/local/bin/univpn-ctl restart
+# 重启失败时再试一次，避免夜间掉线到早上
+ExecStartPost=/bin/bash -c 'sleep 5; /usr/local/bin/univpn-ctl check || /usr/local/bin/univpn-ctl restart'
+StandardOutput=append:/var/log/univpn/restart.log
+StandardError=append:/var/log/univpn/restart.log
+TimeoutStartSec=180

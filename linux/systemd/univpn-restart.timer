@@ -1,0 +1,14 @@
+[Unit]
+Description=Nightly restart of Huawei UniVPN at 00:00
+
+[Timer]
+# 每天 00:00（即"晚上 12 点"）
+OnCalendar=*-*-* 00:00:00
+# 机器关机错过了触发时间，开机后补跑一次
+Persistent=true
+# 加一点随机抖动，避免和其他定时任务挤在同一秒
+RandomizedDelaySec=30
+Unit=univpn-restart.service
+
+[Install]
+WantedBy=timers.target

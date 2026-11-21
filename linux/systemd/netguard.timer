@@ -1,0 +1,11 @@
+[Unit]
+Description=Run network guard every minute
+
+[Timer]
+OnBootSec=20s
+OnUnitActiveSec=10s
+AccuracySec=2s
+Unit=netguard.service
+
+[Install]
+WantedBy=timers.target

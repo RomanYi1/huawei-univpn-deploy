@@ -1,0 +1,27 @@
+# ---- 官方客户端安装包：不入库 ----
+macos/pkg/
+linux/pkg/
+windows/pkg/
+*.deb
+*.run
+*.rpm
+
+# ---- 配置与密钥 ----
+.env
+*.env
+!**/env.example
+*.pem
+*.key
+
+# ---- 运行产物 ----
+logs/
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+
+# ---- 镜像 / rootfs ----
+*.tar
+*.tar.gz
+*.tgz
+*.img

@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: shell 语法检查
+        run: |
+          fail=0
+          while IFS= read -r f; do
+            if bash -n "$f"; then echo "ok   $f"; else echo "FAIL $f"; fail=1; fi
+          done < <(find . -name '*.sh' -not -path './.git/*')
+          exit $fail
+
+      - name: shellcheck
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq shellcheck
+          # 只报 error 级别，避免风格噪音
+          find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 -r shellcheck -S error
+
+      - name: python 语法检查
+        run: |
+          fail=0
+          while IFS= read -r f; do
+            if python3 -m py_compile "$f"; then echo "ok   $f"; else echo "FAIL $f"; fail=1; fi
+          done < <(find . -name '*.py' -not -path './.git/*')
+          exit $fail
+
+  socks5:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SOCKS5 转发自测
+        run: |
+          # 本地起一个 HTTP 服务作为目标
+          python3 -m http.server 19099 --bind 127.0.0.1 &
+          sleep 1
+          python3 macos/socks5.py --listen 127.0.0.1 --port 11083 &
+          sleep 1
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 \
+                 -x socks5h://127.0.0.1:11083 http://127.0.0.1:19099/)
+          echo "HTTP $code"
+          test "$code" = "200"

@@ -1,0 +1,7 @@
+[Unit]
+Description=Network guard: keep host default route alive
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/univpn/bin/netguard.sh
