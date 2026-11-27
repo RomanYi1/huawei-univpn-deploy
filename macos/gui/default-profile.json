@@ -1,0 +1,12 @@
+{
+  "name": "Netinfo",
+  "host": "",
+  "port": 1448,
+  "username": "",
+  "pin": "",
+  "service": "local.netinfo-vpn.accounts",
+  "homepage": "",
+  "local_port": 10991,
+  "local_access": false,
+  "routes": []
+}

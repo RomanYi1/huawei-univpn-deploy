@@ -1,5 +1,7 @@
 # macOS 客户端 · 实现方案（设计稿）
 
+本文记录免 Docker 图形客户端设计。当前可构建的 [Netinfo VPN DMG](../macos/gui/README.md) 使用 Colima 和 Docker CLI。
+
 > **状态：设计稿，代码尚未实现。**
 > 本文描述目标形态、技术选型、包结构、构建流程与验收标准，供排期与评审使用。
 > 现有可用实现是本仓库的 `macos/install-lima.sh` 与 `macos/univpn-macos.sh`（命令行）。

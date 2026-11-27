@@ -25,3 +25,8 @@ __pycache__/
 *.tar.gz
 *.tgz
 *.img
+
+# macOS SwiftPM and installer output
+macos/gui/.build/
+macos/gui/dist/
+*.dmg

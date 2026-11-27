@@ -1,5 +1,7 @@
 # 安装包可行性评估：macOS / Windows
 
+已提供 [Netinfo VPN 图形版 DMG](../macos/gui/README.md)，适用于 Apple 芯片 Mac。它通过 Colima 和 Docker CLI 运行团队提供的镜像。下文的内置 Lima、免 Docker 安装器仍是设计方案。
+
 > 目标：用户双击安装包，填账号密码，点连接就能用 —— **不需要自己装 Docker**。
 >
 > 结论先给：**两条都能做，但代价完全不同。**
