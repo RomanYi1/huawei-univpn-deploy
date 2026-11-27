@@ -9,6 +9,7 @@ APP_BUNDLE="$ROOT_DIR/dist/Netinfo VPN.app"
 mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
 cp "$(swift build -c release --show-bin-path)/HuaweiVPN" "$APP_BUNDLE/Contents/MacOS/HuaweiVPN"
 cp default-profile.json "$APP_BUNDLE/Contents/Resources/default-profile.json"
+cp script/runtime.sh "$APP_BUNDLE/Contents/Resources/runtime.sh"
 cp backend.py "$APP_BUNDLE/Contents/Resources/backend.py"
 cp host_network.py "$APP_BUNDLE/Contents/Resources/host_network.py"
 cp AppIcon.icns "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
@@ -21,8 +22,8 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<'PLIST'
 <key>CFBundleName</key><string>Netinfo VPN</string>
 <key>CFBundleDisplayName</key><string>Netinfo VPN</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.2.1</string>
-<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleShortVersionString</key><string>1.3.0</string>
+<key>CFBundleVersion</key><string>4</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSPrincipalClass</key><string>NSApplication</string>

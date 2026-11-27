@@ -17,7 +17,7 @@ enum Backend {
                 do {
                     let process = Process(), stdout = Pipe(), stdin = Pipe()
                     guard let script = Bundle.main.url(forResource: "backend", withExtension: "py") else { throw VPNError(text: "应用组件缺失，请重新安装。") }
-                    guard let python = ["/opt/homebrew/opt/python@3.13/bin/python3.13", "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3"].first(where: { FileManager.default.isExecutableFile(atPath:$0) }) else { throw VPNError(text:"运行环境尚未安装，请先运行安装包中的“准备运行环境.command”。") }
+                    guard let python = ["/opt/homebrew/opt/python@3.13/bin/python3.13", "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3"].first(where: { FileManager.default.isExecutableFile(atPath:$0) }) else { throw VPNError(text:"运行环境尚未安装，请打开工具栏中的“运行环境”。") }
                     process.executableURL = URL(fileURLWithPath: python)
                     process.arguments = ["-B",script.path,action]
                     process.standardOutput = stdout; process.standardInput = stdin

@@ -54,7 +54,7 @@ struct ContentView: View {
                                 }
                                 Button("打开内网浏览器") { Task { await store.operate("browser",profile:p) } }.buttonStyle(.borderedProminent).controlSize(.large)
                             } else {
-                                Button("连接") { Task { await store.operate("connect",profile:p) } }.buttonStyle(.borderedProminent).controlSize(.large)
+                                Button("连接") { Task { await connect(p) } }.buttonStyle(.borderedProminent).controlSize(.large)
                             }
                             if store.busy { ProgressView().controlSize(.small) }
                         }.disabled(store.busy)
@@ -77,12 +77,15 @@ struct ContentView: View {
         .frame(minWidth:800,minHeight:600)
         .toolbar {
             ToolbarItemGroup {
+                Button { store.runtime.presented = true } label: { Label("运行环境", systemImage: "gearshape") }
+                    .disabled(store.busy)
                 Button { Task { await store.refresh() } } label: { Label("刷新状态",systemImage:"arrow.clockwise") }
                 Button { editing = store.selected } label: { Label("配置账号",systemImage:"square.and.pencil") }
                     .disabled(store.selected == nil || store.busy || store.selected.map {store.isConnected($0)} == true)
 
             }
         }
+        .modifier(RuntimeSetupSheet(setup: store.runtime, onDismiss: { Task { if store.runtime.ready("python") { await store.load() } } }))
         .sheet(isPresented:$adding) { ProfileEditor(profile:Profile(),isNew:true) { saved in Task { await store.load(); store.selection = saved.id } } }
         .sheet(item:$editing) { p in ProfileEditor(profile:p,isNew:false) { saved in Task { await store.load(); store.selection = saved.id } } }
         .alert("删除连接配置？",isPresented:$confirmDelete) {
@@ -95,8 +98,35 @@ struct ContentView: View {
             }
             Button("好") { store.error=nil }
         } message: { Text(store.error ?? "") }
-        .task { await store.load() }
+        .task {
+            await store.runtime.refresh()
+            if !store.runtime.canConnect { store.runtime.presented = true }
+            if store.runtime.ready("python") { await store.load() }
+        }
         .onReceive(timer) { _ in Task { await store.refresh() } }
         .onChange(of:store.selection) { _,_ in Task { await store.logs() } }
+    }
+    private func connect(_ profile: Profile) async {
+        guard !store.runtime.working, !store.busy else { return }
+        await store.runtime.refresh()
+        guard !store.runtime.working, !store.busy else { return }
+        guard store.runtime.canConnect else {
+            store.runtime.presented = true
+            return
+        }
+        await store.operate("connect", profile: profile)
+    }
+
+}
+
+
+private struct RuntimeSetupSheet: ViewModifier {
+    @ObservedObject var setup: RuntimeSetup
+    let onDismiss: () -> Void
+
+    func body(content: Content) -> some View {
+        content.sheet(isPresented: $setup.presented, onDismiss: onDismiss) {
+            RuntimeSetupView(setup: setup)
+        }
     }
 }

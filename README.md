@@ -93,7 +93,7 @@ sudo univpn-ctl start|stop|restart
 
 ## macOS
 
-Apple 芯片 Mac（macOS 14+）可从 [Releases](https://github.com/RomanYi1/huawei-univpn-deploy/releases) 下载 Netinfo VPN 图形版 DMG。拖入「应用程序」后，按 [图形版安装说明](macos/gui/README.md) 准备运行环境和团队提供的镜像，再在应用内填写连接信息。图形版使用 Colima 和 Docker CLI，支持可选的宿主机分流。安装包尚未公证。
+Apple 芯片 Mac（macOS 14+）可从 [Releases](https://github.com/RomanYi1/huawei-univpn-deploy/releases) 下载 Netinfo VPN 图形版 DMG。拖入「应用程序」后，从工具栏的「运行环境」检查和安装依赖、导入团队提供的镜像，再填写连接信息。详见 [图形版安装说明](macos/gui/README.md)。图形版使用 Colima 和 Docker CLI，支持可选的宿主机分流。安装包尚未公证。
 
 ### Lima 命令行参考方案
 

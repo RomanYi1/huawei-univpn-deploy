@@ -1,5 +1,6 @@
 import SwiftUI
 @MainActor final class VPNStore: ObservableObject {
+    let runtime = RuntimeSetup()
     @Published var profiles: [Profile] = []
     @Published var selection: String?
     @Published var hostStates: [String:Bool] = [:]
