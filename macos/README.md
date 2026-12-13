@@ -1,6 +1,6 @@
 # macOS
 
-Apple 芯片 Mac 可安装 [Netinfo VPN 图形版](gui/README.md)。DMG 采用拖拽安装，首次使用需准备 Colima、Docker CLI 和兼容镜像。图形版支持专用浏览器及可选的本机 IPv4 分流。
+Apple 芯片 Mac（macOS 26+）可安装 [Netinfo VPN 图形版](gui/README.md)。首次安装将核心 DMG 中的应用拖入「应用程序」，再从应用内导入离线依赖 ZIP。兼容版本的升级可复用依赖。图形版支持专用浏览器和本机 IPv4 分流。
 
 本页剩余内容介绍两套命令行方案，均通过本地 SOCKS5 提供访问。
 

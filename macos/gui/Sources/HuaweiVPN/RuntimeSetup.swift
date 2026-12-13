@@ -8,17 +8,15 @@ final class RuntimeSetup: ObservableObject {
     @Published private(set) var output = ""
     @Published private(set) var message = ""
     @Published var presented = false
+    @Published var needsOfflinePackage = false
 
     let checks = [
-        ("brew", "Homebrew"), ("colima", "Colima"), ("docker", "Docker CLI"),
-        ("python", "Python 3.13"), ("rosetta", "Rosetta"),
-        ("vm", "Netinfo 虚拟机"), ("image", "VPN 运行镜像")
+        ("bundle", "依赖环境 v1"), ("vm", "Netinfo 虚拟机"),
+        ("image", "VPN 运行镜像"), ("setup", "运行环境")
     ]
 
     func ready(_ key: String) -> Bool { states[key] == "ready" }
-    var canConnect: Bool {
-        ["colima", "docker", "python", "rosetta", "vm", "image"].allSatisfy(ready)
-    }
+    var canConnect: Bool { checks.allSatisfy { ready($0.0) } }
 
     func refresh() async {
         await run("status")
@@ -39,7 +37,8 @@ final class RuntimeSetup: ObservableObject {
                 let result = try await Self.execute([action] + arguments) { chunk in
                     await MainActor.run { self.output = String((self.output + chunk).suffix(24_000)) }
                 }
-                message = result == 0 ? "操作完成，正在重新检查。" : "操作未完成（退出码 \(result)），请查看下面的日志。"
+                needsOfflinePackage = result == 20
+                message = result == 20 ? "请选择离线依赖包继续。" : result == 0 ? "操作完成，正在重新检查。" : "操作未完成（退出码 \(result)），请查看下面的日志。"
             } catch {
                 message = error.localizedDescription
             }

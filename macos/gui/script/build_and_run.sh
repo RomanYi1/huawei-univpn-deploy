@@ -9,6 +9,10 @@ APP_BUNDLE="$ROOT_DIR/dist/Netinfo VPN.app"
 mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
 cp "$(swift build -c release --show-bin-path)/HuaweiVPN" "$APP_BUNDLE/Contents/MacOS/HuaweiVPN"
 cp default-profile.json "$APP_BUNDLE/Contents/Resources/default-profile.json"
+rm -rf "$APP_BUNDLE/Contents/Resources/OfflineRuntime"
+cp dist/Dependencies-SHA256.txt "$APP_BUNDLE/Contents/Resources/"
+printf '%s\n' "${NETINFO_DEPENDENCIES_URL:-}" > "$APP_BUNDLE/Contents/Resources/Dependencies-URL.txt"
+cp script/dependencies.sh "$APP_BUNDLE/Contents/Resources/"
 cp script/runtime.sh "$APP_BUNDLE/Contents/Resources/runtime.sh"
 cp backend.py "$APP_BUNDLE/Contents/Resources/backend.py"
 cp host_network.py "$APP_BUNDLE/Contents/Resources/host_network.py"
@@ -22,10 +26,10 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<'PLIST'
 <key>CFBundleName</key><string>Netinfo VPN</string>
 <key>CFBundleDisplayName</key><string>Netinfo VPN</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.3.0</string>
-<key>CFBundleVersion</key><string>4</string>
+<key>CFBundleShortVersionString</key><string>1.5.0</string>
+<key>CFBundleVersion</key><string>6</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
-<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>NSPrincipalClass</key><string>NSApplication</string>
 <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
 <key>NSHumanReadableCopyright</key><string>本机非官方多连接管理工具，使用已安装的官方 UniVPN Linux 核心。</string>

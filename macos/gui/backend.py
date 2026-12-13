@@ -5,8 +5,11 @@ sys.dont_write_bytecode=True
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
 from host_network import HostNetwork,validate_routes
 ROOT=pathlib.Path.home()/'Library/Application Support/Netinfo VPN'
-DOCKER=['/opt/homebrew/bin/docker','--context','colima-netinfo-vpn']
-os.environ['PATH']='/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin'
+BIN=ROOT/'Dependencies/runtime-1/bin'
+DOCKER=[str(BIN/'docker'),'--context','colima-netinfo-offline']
+os.environ['PATH']=str(BIN)+':/usr/bin:/bin:/usr/sbin:/sbin'
+os.environ.pop('DOCKER_HOST',None)
+os.environ.pop('DOCKER_CONTEXT',None)
 def container(p):return 'huawei-'+p['id']
 def atomic(path,data):
  temp=path.with_suffix('.tmp');fd=os.open(temp,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
@@ -110,14 +113,13 @@ class Manager:
   if self.observe_pin(p)!=p['pin']:raise ValueError('服务器证书指纹发生变化。已拒绝连接，请向网管核对后重新信任。')
   password=self.password(p)
   if self.docker('info').returncode:
-   r=subprocess.run(['/opt/homebrew/bin/colima','start','netinfo-vpn','--activate=false'],capture_output=True,timeout=180)
-   if r.returncode:raise ValueError('无法启动隔离运行环境。')
+   raise ValueError('请在“运行环境”中点击“自动准备”。')
   # Do not silently disconnect legacy clients or other profiles.
   legacy='huawei-test-netinfo'
   if self.docker('exec',legacy,'ip','link','show','cnem_vnic').returncode==0:raise ValueError('旧入口仍有此连接在线，请先断开旧入口。')
   self.docker('rm','-f',container(p))
   try:
-   self.docker('run','-d','--name',container(p),'--platform','linux/amd64','--restart=no',
+   self.docker('run','-d','--pull','never','--name',container(p),'--platform','linux/amd64','--restart=no',
     '--label','local.huawei-vpn.profile='+id,'--sysctl','net.ipv4.ip_forward=1','--cap-add','NET_ADMIN','--device','/dev/net/tun',
     '--tmpfs','/tmp:mode=1777','--tmpfs','/root/UniVPN:mode=700','--tmpfs','/root/.UniVPN:mode=700','--tmpfs','/usr/local/UniVPN/log:mode=700',
     '-p',f"127.0.0.1:{p['local_port']}:1080",'-e','USER=root','-e','TZ=Asia/Shanghai',

@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 struct ContentView: View {
     @EnvironmentObject var store: VPNStore
     @State private var editing: Profile?
@@ -85,7 +86,7 @@ struct ContentView: View {
 
             }
         }
-        .modifier(RuntimeSetupSheet(setup: store.runtime, onDismiss: { Task { if store.runtime.ready("python") { await store.load() } } }))
+        .modifier(RuntimeSetupSheet(setup: store.runtime, onDismiss: { Task { if store.runtime.ready("bundle") { await store.load() } } }))
         .sheet(isPresented:$adding) { ProfileEditor(profile:Profile(),isNew:true) { saved in Task { await store.load(); store.selection = saved.id } } }
         .sheet(item:$editing) { p in ProfileEditor(profile:p,isNew:false) { saved in Task { await store.load(); store.selection = saved.id } } }
         .alert("删除连接配置？",isPresented:$confirmDelete) {
@@ -100,8 +101,11 @@ struct ContentView: View {
         } message: { Text(store.error ?? "") }
         .task {
             await store.runtime.refresh()
-            if !store.runtime.canConnect { store.runtime.presented = true }
-            if store.runtime.ready("python") { await store.load() }
+            if !store.runtime.canConnect {
+                store.runtime.presented = true
+                if !store.runtime.ready("bundle") { await store.runtime.perform("prepare") }
+            }
+            if store.runtime.ready("bundle") { await store.load() }
         }
         .onReceive(timer) { _ in Task { await store.refresh() } }
         .onChange(of:store.selection) { _,_ in Task { await store.logs() } }

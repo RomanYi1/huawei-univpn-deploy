@@ -2,7 +2,7 @@
 import ipaddress,json,os,pathlib,re,shlex,socket,subprocess,sys,time,uuid
 sys.dont_write_bytecode=True
 PRIVATE=[ipaddress.ip_network(n) for n in ['10.0.0.0/8','172.16.0.0/12','192.168.0.0/16']]
-COLIMA=['/opt/homebrew/bin/colima','-p','netinfo-vpn','ssh','--']
+COLIMA=[str(pathlib.Path.home()/'Library/Application Support/Netinfo VPN/Dependencies/runtime-1/bin/colima'),'-p','netinfo-offline','ssh','--']
 def validate_routes(routes):
  if not isinstance(routes,list) or len(routes)>64:raise ValueError('内网路由最多填写 64 条。')
  result=[]
@@ -80,8 +80,8 @@ class HostNetwork:
   if check and r.returncode:raise ValueError('虚拟机内网转发配置失败。')
   return r
  def info(self):
-  r=subprocess.run(['/opt/homebrew/bin/colima','list','-j'],capture_output=True,timeout=10,check=True)
-  info=next(json.loads(x) for x in r.stdout.decode().splitlines() if json.loads(x)['name']=='netinfo-vpn')
+  r=subprocess.run([COLIMA[0],'list','-j'],capture_output=True,timeout=10,check=True)
+  info=next(json.loads(x) for x in r.stdout.decode().splitlines() if json.loads(x)['name']=='netinfo-offline')
   gw=info.get('address','')
   if not gw or ipaddress.ip_address(gw) not in ipaddress.ip_network('192.168.64.0/24'):raise ValueError('尚未启用本机可达的共享网络，请启动带 network-address 的 VPN 环境。')
   with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as s:

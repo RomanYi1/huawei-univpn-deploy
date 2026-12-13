@@ -16,7 +16,7 @@
 | 平台 | 推荐方式 | 要装 Docker 吗 | 要 VM 吗 | 全局直通 | 状态 |
 |---|---|---|---|---|---|
 | **Linux** | `sudo ./deploy.sh` 一键部署 | ❌ 不需要 | ❌ 不需要 | ✅ 宿主机可直接访问内网 | ✅ 实测 |
-| **macOS 图形版（Apple 芯片）** | Netinfo VPN DMG | Docker CLI + Colima | 支持私有 IPv4 网段分流 | 已验证打包，干净机器待验收 |
+| **macOS 图形版（Apple 芯片）** | Netinfo VPN 核心 DMG + 离线依赖 ZIP | 随依赖包提供 Colima + Docker CLI | 支持私有 IPv4 网段分流 | 已验证打包，干净机器待验收 |
 | macOS（Lima 脚本） | `./install-lima.sh`（Lima 虚拟机） | ❌ 不需要 | ✅ 自动管理 | ⚠️ SOCKS5 按应用走代理 | ⚠️ 参考实现 |
 | macOS（轻量替代） | 官方客户端 + 路由守卫 | ❌ | ❌ | ✅ 但有断连风险 | 未实现 |
 | **Windows** | `Install-WSL2.ps1`（WSL2 发行版） | ❌ 不需要 | ✅ 自动管理 | ⚠️ SOCKS5 按应用走代理 | ⚠️ 参考实现 |
@@ -93,7 +93,7 @@ sudo univpn-ctl start|stop|restart
 
 ## macOS
 
-Apple 芯片 Mac（macOS 14+）可从 [Releases](https://github.com/RomanYi1/huawei-univpn-deploy/releases) 下载 Netinfo VPN 图形版 DMG。拖入「应用程序」后，从工具栏的「运行环境」检查和安装依赖、导入团队提供的镜像，再填写连接信息。详见 [图形版安装说明](macos/gui/README.md)。图形版使用 Colima 和 Docker CLI，支持可选的宿主机分流。安装包尚未公证。
+Apple 芯片 Mac（macOS 26+）可从 [Netinfo VPN 1.5.0](https://github.com/RomanYi1/huawei-univpn-deploy/releases/tag/netinfo-v1.5.0) 下载核心 DMG 和离线依赖 ZIP。把应用拖入「应用程序」，首次打开时在「运行环境」中选择该 ZIP。之后升级兼容版本时只需替换核心应用。详见 [图形版安装说明](macos/gui/README.md)。安装包尚未公证。
 
 ### Lima 命令行参考方案
 
